@@ -10,6 +10,7 @@ db.sequelize.authenticate()
     .catch((err) => {console.error('DB connection failed:', (err.message))});
 
 app.use(express.json());
+app.use('/uploads', express.static('uploads'))
 // prefix
 app.use('/cards', cardRoutes)
 

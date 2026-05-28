@@ -22,11 +22,17 @@ Card.init({
   rank: DataTypes.INTEGER,
   attack: DataTypes.INTEGER,
   defense: DataTypes.INTEGER,
-  image: DataTypes.STRING,
   sub_type: DataTypes.STRING,
   effect_monster: DataTypes.BOOLEAN,
   spell_trap_type: DataTypes.ENUM('Normal','Continuous','Equip','Quick-Play','Field','Ritual','Counter'),
   ability: DataTypes.ENUM('Flip', 'Spirit', 'Union', 'Toon', 'Gemini', 'Tuner'),
+  image: {
+    type: DataTypes.STRING,
+    get() {
+      const imageName = this.getDataValue('image');
+      return `http://localhost:3150/uploads/cards/${imageName}`;
+    }
+  },
 }, {
   sequelize,
   modelName: 'Card',

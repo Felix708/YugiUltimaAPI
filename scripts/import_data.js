@@ -30,8 +30,8 @@ async function importCsv(filePath) {
         }
 
         // Map CSV columns to variables (adjust indices to your real CSV)
-        const cardIndex = row[0];                 // optional
-        const externalId = row[1];                // optional, currently unused
+        const cardIndex = row[1];                 // optional
+        const externalId = row[0];                // optional, currently unused
         const name = cleanString(row[2]);
         const description = cleanString(row[3]);
         const rawType = cleanString(row[4]);      // "SPELL" / "TRAP" / "MONSTER"

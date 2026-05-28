@@ -17,7 +17,13 @@ module.exports = (sequelize, DataTypes) => {
     set_name: DataTypes.STRING,
     set_code: DataTypes.STRING,
     set_release: DataTypes.DATE,
-    set_image: DataTypes.STRING
+    set_image: {
+    type: DataTypes.STRING,
+    get() {
+      const imageName = this.getDataValue('image');
+      return `http://localhost:3150/uploads/sets${imageName}`;
+    }
+  },
   }, {
     sequelize,
     modelName: 'Set',

@@ -16,7 +16,12 @@ module.exports = (sequelize, DataTypes) => {
   User.init({
     name: DataTypes.STRING,
     username: DataTypes.STRING,
-    password: DataTypes.STRING
+    password: DataTypes.STRING,
+    role: {
+      type: DataTypes.ENUM('user', 'staff', 'admin'),
+      allowNull: false,
+      defaultValue: 'user',
+    },
   }, {
     sequelize,
     modelName: 'User',
