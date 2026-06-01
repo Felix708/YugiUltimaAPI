@@ -17,6 +17,7 @@ module.exports = (sequelize, DataTypes) => {
     set_name: DataTypes.STRING,
     set_code: DataTypes.STRING,
     set_release: DataTypes.DATE,
+    description: DataTypes.STRING,
     set_image: {
     type: DataTypes.STRING,
     get() {

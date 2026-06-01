@@ -36,7 +36,7 @@ async function importCsv(filePath) {
         const description = cleanString(row[3]);
         const rawType = cleanString(row[4]);      // "SPELL" / "TRAP" / "MONSTER"
         const typeLine = cleanString(row[5]);     // "[Beast／Flip／Effect]" etc.
-        const attribute = cleanString(row[6]);    // may be empty
+        const attribute = normalizeAttribute(row[6]);    // may be empty
         const levelRankLink = parseLevelRankLink(row[7]);       // Level/Rank/Link, may be empty
         const attack = toNullableInt(row[8]);     // may be empty
         const defense = toNullableInt(row[9]);    // may be empty
@@ -66,12 +66,14 @@ async function importCsv(filePath) {
         let sub_type = null;          // monster race
         let spell_trap_type = null;   // enum for spell/trap type
         let ability = null;           // enum ability for monsters
+        let extra_type = null;       // Fusion/Synchro/Xyz/Link/Pendulum/Ritual for monsters, or null for spells/traps
         let effect_monster = false;   // boolean, only meaningful for monsters
 
         if (type === 'Monster') {
             const parsed = parseMonsterTypeLine(typeLine);
             sub_type = parsed.sub_type;
             ability = parsed.ability;
+            extra_type = parsed.extra_type;
             effect_monster = parsed.effect_monster;
         } else if (type === 'Spell' || type === 'Trap') {
             // For spells/traps, typeLine (or CSV "race") carries the subtype like Normal / Continuous / Equip / etc
@@ -101,16 +103,15 @@ async function importCsv(filePath) {
             // New enum type on the table: ENUM('Monster','Spell','Trap')
             type,
 
-            attribute: attribute || null,
+            attribute,
             rank: type === 'Monster' ? levelRankLink : null,
             attack: type === 'Monster' ? attack : null,
             defense: type === 'Monster' ? defense : null,
             image: null, // or leave undefined; you will update images later
-
-            // New schema fields
             sub_type,          // monster race only (Pyro, Machine, etc)
             spell_trap_type,   // enum for spells/traps only
             ability,           // enum ability for monsters (Flip, Tuner, etc)
+            extra_type,        // enum for extra monster types (Fusion, Synchro, etc)
             effect_monster,    // boolean, true if "Effect" in type line for monsters
         };
 
@@ -131,6 +132,7 @@ async function importCsv(filePath) {
                 'sub_type',
                 'spell_trap_type',
                 'ability',
+                'extra_type',
                 'effect_monster',
                 'createdAt',
                 'updatedAt',
@@ -175,6 +177,26 @@ function cleanString(value) {
     if (value == null) return null;
     const v = String(value).trim();
     return v === '' ? null : v;
+}
+
+// Map CSV attribute text -> ENUM('Dark','Divine','Earth','Fire','Light','Water','Wind')
+function normalizeAttribute(raw) {
+    const v = cleanString(raw);
+    if (!v) return null;
+
+    // Uppercase for comparison
+    const upper = v.toUpperCase();
+
+    if (upper === 'DARK') return 'Dark';
+    if (upper === 'DIVINE') return 'Divine';
+    if (upper === 'EARTH') return 'Earth';
+    if (upper === 'FIRE') return 'Fire';
+    if (upper === 'LIGHT') return 'Light';
+    if (upper === 'WATER') return 'Water';
+    if (upper === 'WIND') return 'Wind';
+
+    console.warn('Unknown attribute:', raw);
+    return null; // will insert NULL instead of invalid enum value
 }
 
 function toNullableInt(value) {
@@ -225,11 +247,13 @@ function parseLevelRankLink(value) {
     return Number.isNaN(n) ? null : n;
 }
 
-// Parse "[Insect／Flip／Effect]" into sub_type, ability, effect_monster
+// Parse "[Insect／Flip／Effect]" or "[Fiend／Link／Effect]" into:
+// sub_type (race), ability (Flip, Tuner, etc), extra_type (Fusion/Ritual/Xyz/Link/Pendulum), effect_monster
 function parseMonsterTypeLine(raw) {
     const result = {
-        sub_type: null,        // monster race
-        ability: null,         // Flip, Tuner, etc
+        sub_type: null,        // monster race (Fish, Fiend, Warrior, etc.)
+        ability: null,         // Flip, Tuner, etc.
+        extra_type: null,      // Fusion, Ritual, Xyz, Link, Synchro, Pendulum
         effect_monster: false, // Effect or not
     };
 
@@ -248,27 +272,42 @@ function parseMonsterTypeLine(raw) {
         .filter(Boolean);
 
     const abilityKeywords = ['Flip', 'Spirit', 'Union', 'Toon', 'Gemini', 'Tuner'];
-    const abilities = [];
+    const extraTypeKeywords = ['Fusion', 'Ritual', 'Xyz', 'Synchro', 'Link', 'Pendulum'];
+
     let race = null;
+    let ability = null;
+    let extraType = null;
     let isEffect = false;
-    console.log('DEBUG abilityKeywords type:', typeof abilityKeywords, 'isSet:', abilityKeywords instanceof Set);
-    console.log('DEBUG abilityKeywords value:', abilityKeywords);
 
     for (const p of parts) {
         if (p === 'Effect') {
             isEffect = true;
             continue;
         }
+
         if (abilityKeywords.includes(p)) {
-            abilities.push(p);
+            // You can extend this to support multiple abilities if needed
+            if (!ability) ability = p;
             continue;
         }
-        // Anything else is assumed to be the monster race/type, e.g. Insect, Pyro, Warrior
-        race = p;
+
+        if (extraTypeKeywords.includes(p)) {
+            extraType = p;
+            continue;
+        }
+
+        // Anything else is assumed to be the monster race/type, e.g. Insect, Pyro, Warrior, Fish, Fiend
+        if (!race) {
+            race = p;
+            continue;
+        }
+
+        // If there are unexpected extra parts, you could log them here if you want
     }
 
     result.sub_type = race;
-    result.ability = abilities.length ? abilities[0] : null; // pick first; adjust if you want multiple
+    result.ability = ability;
+    result.extra_type = extraType;
     result.effect_monster = isEffect;
 
     return result;

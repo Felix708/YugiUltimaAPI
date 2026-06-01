@@ -4,7 +4,7 @@ const path = require('path')
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
         const folder = req.uploadType === 'card' ? 'cards' : 'sets';
-        cb(null, path.join(__dirname, '../uploads/${folder}'));
+        cb(null, path.join(__dirname, `../uploads/${folder}`));
     },
     filename: function (req, file, cb) {
         const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)
