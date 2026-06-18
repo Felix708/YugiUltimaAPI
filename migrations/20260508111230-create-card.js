@@ -9,9 +9,6 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      set_id: {
-        type: Sequelize.INTEGER
-      },
       name: {
         type: Sequelize.STRING
       },
@@ -62,18 +59,6 @@ module.exports = {
         allowNull: false,
         type: Sequelize.DATE
       }
-    });
-    
-    await queryInterface.addConstraint('Cards', {
-      fields: ['set_id'],
-      type: 'foreign key',
-      name: 'fk_set_card_id',
-      references: {
-        table: 'Sets',
-        field: 'id'
-      },
-      onDelete: 'cascade',
-      onUpdate: 'restrict'
     });
   },
   async down(queryInterface, Sequelize) {

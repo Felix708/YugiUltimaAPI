@@ -14,9 +14,6 @@ module.exports = (sequelize, DataTypes) => {
       CardPrint.belongsTo(models.Card, {
         foreignKey: 'card_id'
       });
-      CardPrint.belongsTo(models.Set, {
-        foreignKey: 'set_id'
-      });
       CardPrint.hasMany(models.Inventory, {
         foreignKey: 'card_print_id'
       })
@@ -25,9 +22,7 @@ module.exports = (sequelize, DataTypes) => {
   }
   CardPrint.init({
     card_id: DataTypes.INTEGER,
-    set_id: DataTypes.INTEGER,
-    set_code: DataTypes.STRING,
-    rarity: DataTypes.STRING
+    rarity: DataTypes.ENUM('C', 'R', 'SR', 'UR', 'QCSE', 'CR', 'GH', 'GR', 'GSE', 'H', 'MR', 'PGR', 'PL', 'PS', 'PSE', 'SE', 'SH', 'ST', 'STAR', 'UL')
   }, {
     sequelize,
     modelName: 'CardPrint',

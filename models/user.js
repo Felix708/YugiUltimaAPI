@@ -11,6 +11,12 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       // define association here
+      User.hasMany(models.Inventory, {
+        foreignKey: 'user_id'
+      });
+      User.hasMany(models.Order, {
+        foreignKey: 'user_id'
+      });
     }
   }
   User.init({
@@ -18,7 +24,7 @@ module.exports = (sequelize, DataTypes) => {
     username: DataTypes.STRING,
     password: DataTypes.STRING,
     role: {
-      type: DataTypes.ENUM('user', 'staff', 'admin'),
+      type: DataTypes.ENUM('user', 'admin'),
       allowNull: false,
       defaultValue: 'user',
     },

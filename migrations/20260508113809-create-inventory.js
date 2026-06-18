@@ -9,7 +9,13 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER
       },
-      card_id: {
+      card_print_id: {
+        type: Sequelize.INTEGER
+      },
+      user_id: {
+        type: Sequelize.INTEGER
+      },
+      sets_id: {
         type: Sequelize.INTEGER
       },
       quantity: {
@@ -30,6 +36,42 @@ module.exports = {
         allowNull: false,
         type: Sequelize.DATE
       }
+    });
+
+    await queryInterface.addConstraint('Inventories', {
+      fields: ['card_print_id'],
+      type: 'foreign key',
+      name: 'fk_inventory_cardPrint_id',
+      references: {
+        table: 'Card_prints',
+        field: 'id'
+      },
+      onDelete: 'cascade',
+      onUpdate: 'cascade'
+    });
+
+    await queryInterface.addConstraint('Inventories', {
+      fields: ['user_id'],
+      type: 'foreign key',
+      name: 'fk_inventory_user_id',
+      references: {
+        table: 'Users',
+        field: 'id'
+      },
+      onDelete: 'cascade',
+      onUpdate: 'cascade'
+    });
+
+    await queryInterface.addConstraint('Inventories', {
+      fields: ['sets_id'],
+      type: 'foreign key',
+      name: 'fk_inventory_sets_id',
+      references: {
+        table: 'Sets',
+        field: 'id'
+      },
+      onDelete: 'cascade',
+      onUpdate: 'cascade'
     });
   },
   async down(queryInterface, Sequelize) {

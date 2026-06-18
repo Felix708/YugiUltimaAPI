@@ -3,7 +3,12 @@ const path = require('path')
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        const folder = req.uploadType === 'card' ? 'cards' : 'sets';
+        const folderMap = {
+            'card': 'cards',
+            'set': 'sets',
+            'inventory': 'inventories',
+        };
+        const folder = folderMap[req.uploadType];
         cb(null, path.join(__dirname, `../uploads/${folder}`));
     },
     filename: function (req, file, cb) {

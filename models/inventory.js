@@ -14,13 +14,26 @@ module.exports = (sequelize, DataTypes) => {
       Inventory.belongsTo(models.CardPrint, {
         foreignKey: 'card_print_id'
       });
+      Inventory.belongsTo(models.Set, {
+        foreignKey: 'sets_id'
+      });
+      Inventory.belongsTo(models.User, {
+        foreignKey: 'user_id'
+      });
     }
   }
   Inventory.init({
     card_print_id: DataTypes.INTEGER,
     quantity: DataTypes.INTEGER,
     price: DataTypes.DECIMAL,
-    condition: DataTypes.STRING
+    condition: DataTypes.ENUM('NM', 'LP', 'MP', 'HP', 'D'),
+    image: {
+      type: DataTypes.STRING,
+      get() {
+        const imageName = this.getDataValue('image');
+        return imageName ? `http://localhost:3150/uploads/inventories/${imageName}` : null;
+      }
+    }
   }, {
     sequelize,
     modelName: 'Inventory',

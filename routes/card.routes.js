@@ -14,5 +14,7 @@ function setUploadType(req, res, next) {
 router.get('/', upload.none(), cardController.getCards);
 router.get('/:id', upload.none(), cardController.getCardDetail);
 router.post('/', setUploadType, upload.single('image'), cardController.createCard);
+router.put('/:id', setUploadType, upload.single('image'), cardController.updateCard);
+router.delete('/:id', cardController.deleteCard);
 
 module.exports = router;

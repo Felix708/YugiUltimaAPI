@@ -20,9 +20,10 @@ module.exports = (sequelize, DataTypes) => {
     description: DataTypes.STRING,
     set_image: {
     type: DataTypes.STRING,
+    allowNull: true,
     get() {
-      const imageName = this.getDataValue('image');
-      return `http://localhost:3150/uploads/sets${imageName}`;
+      const imageName = this.getDataValue('set_image');
+      return `http://localhost:3150/uploads/sets/${imageName}`;
     }
   },
   }, {

@@ -11,6 +11,9 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       // define association here
+      Card.hasMany(models.CardPrint, {
+        foreignKey: 'card_id'
+      });
     }
   }
 Card.init({

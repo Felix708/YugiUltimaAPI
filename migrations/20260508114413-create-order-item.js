@@ -2,14 +2,11 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface, Sequelize) {
-    await queryInterface.createTable('OrderItems', {
+    await queryInterface.createTable('Order_items', {
       id: {
         allowNull: false,
         autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.INTEGER
-      },
-      order_id: {
         type: Sequelize.INTEGER
       },
       inventory_id: {
@@ -31,19 +28,7 @@ module.exports = {
       }
     });
 
-    await queryInterface.addConstraint('OrderItems', {
-      fields: ['order_id'],
-      type: 'foreign key',
-      name: 'fk_order_orderItem_id',
-      references: {
-        table: 'Orders',
-        field: 'id'
-      },
-      onDelete: 'cascade',
-      onUpdate: 'cascade'
-    });
-
-    await queryInterface.addConstraint('OrderItems', {
+    await queryInterface.addConstraint('Order_items', {
       fields: ['inventory_id'],
       type: 'foreign key',
       name: 'fk_inventory_orderItem_id',
@@ -56,6 +41,6 @@ module.exports = {
     });
   },
   async down(queryInterface, Sequelize) {
-    await queryInterface.dropTable('OrderItems');
+    await queryInterface.dropTable('Order_items');
   }
 };

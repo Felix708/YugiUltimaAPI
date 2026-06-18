@@ -18,6 +18,9 @@ module.exports = {
       total: {
         type: Sequelize.DECIMAL
       },
+      order_item_id: {
+        type: Sequelize.INTEGER
+      },
       shipping_address: {
         type: Sequelize.TEXT
       },
@@ -37,6 +40,18 @@ module.exports = {
       name: 'fk_order_user_id',
       references: {
         table: 'Users',
+        field: 'id'
+      },
+      onDelete: 'cascade',
+      onUpdate: 'restrict'
+    });
+
+    await queryInterface.addConstraint('Orders', {
+      fields: ['order_item_id'],
+      type: 'foreign key',
+      name: 'fk_order_order-item_id',
+      references: {
+        table: 'Order_items',
         field: 'id'
       },
       onDelete: 'cascade',

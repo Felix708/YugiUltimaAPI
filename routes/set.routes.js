@@ -13,5 +13,7 @@ function setUploadType(req, res, next) {
 router.get('/', upload.none(), setController.getSets);
 router.get('/:id', upload.none(), setController.getSetsDetail);
 router.post('/', setUploadType, upload.single('set_image'), setController.createSet);
+router.put('/:id', setUploadType, upload.single('set_image'), setController.updateSet);
+router.delete('/:id', setController.deleteSet);
 
 module.exports = router;

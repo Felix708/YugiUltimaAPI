@@ -11,9 +11,6 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       // define association here
-      Order.hasMany(models.OrderItem, {
-        foreignKey: 'order_id'
-      });
       Order.belongsTo(models.User, {
         foreignKey: 'user_id'
       })
